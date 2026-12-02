@@ -427,6 +427,7 @@ Own **Plugins** page with two tabs: **Installed** and **Store**.
 - Every plugin is usable as `{plugin_id}` in status texts, in the Apps custom strings and in All in one — with its own custom string, if you set one
 - **Per-plugin settings** declared in `plugin.json` (text, switch, number, slider, dropdown, path, secret, action button, collapsible groups) are rendered automatically — a plugin author gets a settings UI without writing any Qt
 - `is_linux` / `is_windows` flags mark what a plugin can run on; anything incompatible is greyed out rather than hidden. `"headless": false` marks a plugin that does not work in terminal mode — it is simply not loaded there (default: true). Each row has a 🗑 button to uninstall it
+- **💡 Wish a plugin** and **📦 Add my plugin** (send your plugin's GitHub link) at the top of the store, **🐞 Report a bug** and **⭐ Review** (1–5 stars) on every plugin's page and in the *(i)* popup on Installed (v1.7.6) — posted to the plugins channel on Discord, plugin name and version included; no GitHub account needed
 - Crash-safe by design: a broken plugin logs a traceback to the debug console and is skipped, it can never take the chatbox down
 - In the store: **World Stats** (players, world, region, capacity, headset/controller battery, FPS), **Life Stats** (clock, countdown, weather, heart rate, text from files), **Stream Stats**, **Social Media**, **OSC Parameter Profiles**, **OSCLeash** (runs ZenithVal's OSCLeash, which ships inside the plugin — nothing to install), **VR Autostart** and **Linux Extras** (from Bluscream's VRCOSC modules, Linux only)
 - [**example_template**](https://github.com/yakuda-stack/Dream-Chatbox-Plugins/tree/main/template/example_template) to start your own: a plugin that actually runs, with every setting type next to every hook. Copy the folder, rename it, delete what you don't need
@@ -460,6 +461,10 @@ Own **Plugins** page with two tabs: **Installed** and **Store**.
 **Enforce plugin setting limits** (Options → General → Plugins, on by default) — keeps every number setting of a plugin inside the min/max from its `plugin.json`, even when the config file was edited by hand.
 
 **Update directly in the app (Windows):** *Check for updates* finds a new version → **Download & install** fetches the setup, starts it and closes the app. Settings, profiles and plugins stay.
+
+**Send feedback** (Options → General → Community, v1.7.6) — wish, feedback, bug or other, with an optional name, a title, the text and up to 5 optional contacts (Discord, E-Mail, Fluxer, VRChat, Other). It lands as a thread in a forum channel on the Discord server — no GitHub account, no server join. Before sending you agree; for bug reports also that system info and recent logs (home folder and user name hidden) go along — *› What is sent* shows everything first.
+
+**Logs** (Options → General → Updates, v1.7.6) — this session, the last start and the previous start (⚠ when it crashed), with Copy and Open log folder. Nothing runs in the background: the session log is a small buffer in memory, the files are only read when you open the window.
 
 **Also here:** update checker, Discord / Ko-fi / VRChat group links, app tray fix, VRC picture folder fix, avatar parameter input, external OSC target, keyboard watching for the Get Hotkey block, debug console.
 
@@ -703,8 +708,9 @@ OSC-DreamChatbox/
 feature below is optional)
 
 Nothing is sent anywhere unless a feature that needs it is switched on.
-There is no phone-home, no crash reporter and no usage counter — the app
-has no server of its own to send anything to.
+There is no phone-home, no crash reporter and no usage counter. The only
+server of its own is the feedback relay, and it is only contacted when you
+press **Send** in a feedback window.
 
 ### Network
 
@@ -729,6 +735,7 @@ has no server of its own to send anything to.
 | `apic-desktop.musixmatch.com` | lyrics via a guest token | only when you tick Musixmatch |
 | `raw.githubusercontent.com` / `codeload.github.com` | plugin catalogue and plugin downloads | opening the Plugins page, and on install/update |
 | `api.github.com` | version check | only when you press **Check for updates** |
+| `dcb-feedback.sroller108.workers.dev` | feedback, plugin wishes and plugin bug reports → Discord (Cloudflare relay, your IP is not passed on; logs and system info included, shown before sending) | only when you press **Send** in a feedback window and ticked the consent box |
 | `github.com` / `objects.githubusercontent.com` | the new setup *(Windows)* | only when you press **Download & install** |
 | `pypi.org` | installing SpeechRecognition into the app's own folder | only when you press that button |
 | `localhost:8085` | LibreHardwareMonitor sensors *(Windows)* | only with the temperature helper on |

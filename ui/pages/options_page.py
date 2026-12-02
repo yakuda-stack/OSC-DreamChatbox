@@ -30,6 +30,8 @@ from core.oscquery import HAS_ZEROCONF
 from core.plugin_store import compare_versions
 from core.osinfo import IS_WINDOWS, OS_NAME
 from ui.docviewer import CHANGELOG_FILE, HIGHLIGHTS_FILE, show_doc
+from ui.feedback_dialog import open_feedback
+from ui.logviewer import show_logs
 from ui.flowlayout import FlowLayout
 from ui.ui_main import ToggleLabel, ToggleSwitch
 try:
@@ -512,7 +514,8 @@ class OptionsPageMixin:
         # 1 ---- Updates
         upd_card, upd = self._opt_card(
             "Updates",
-            "Check whether a new version is out, and read what changed.")
+            "Check whether a new version is out, read what changed, "
+            "and look at the logs.")
         upd_row = FlowLayout()
         upd_row.setSpacing(8)
         upd_row.addWidget(self._opt_button(
@@ -526,6 +529,11 @@ class OptionsPageMixin:
             "\U0001F4DC  Changelog", "linkbtn",
             lambda: show_doc(self, "Changelog", CHANGELOG_FILE),
             "Every change in detail"))
+        upd_row.addWidget(self._opt_button(
+            "\U0001F9FE  Logs", "linkbtn",
+            self.on_show_logs,
+            "What the app wrote down: this session, the last start and "
+            "the one before - a crash from last time shows up there"))
         upd_row.addStretch()
         upd.addLayout(upd_row)
 
@@ -553,9 +561,15 @@ class OptionsPageMixin:
         # 2 ---- Community
         com_card, com = self._opt_card(
             "Community",
-            "Questions, ideas and bug reports are welcome on Discord.")
+            "Questions, ideas and bug reports are welcome - send them "
+            "right from here or on Discord.")
         com_row = FlowLayout()
         com_row.setSpacing(8)
+        com_row.addWidget(self._opt_button(
+            "\U0001F4DD  Send feedback", "sendbtn",
+            self.on_send_feedback,
+            "Wish, feedback, bug or anything else - goes straight to the "
+            "developer. No GitHub account or Discord server needed."))
         com_row.addWidget(self._opt_button(
             "\U0001F4AC  Discord", "linkbtn",
             lambda: QDesktopServices.openUrl(QUrl(DISCORD_URL)),
@@ -1264,6 +1278,14 @@ class OptionsPageMixin:
         self.close()
         from PyQt6.QtWidgets import QApplication
         QApplication.quit()
+
+    def on_show_logs(self):
+        """Options -> General -> Updates -> Logs (v1.7.6)."""
+        show_logs(self)
+
+    def on_send_feedback(self):
+        """Options -> General -> Community -> Send feedback (v1.7.6)."""
+        open_feedback(self)
 
     def run_app_tray_fix(self):
         """Leaves a correct entry alone (AUR entry, or an already-current

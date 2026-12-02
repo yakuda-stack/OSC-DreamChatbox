@@ -23,16 +23,22 @@ from core.plugin_store import (PluginStore, StoreError, all_tags,
 from core.plugins import (
     ACTION_TYPE, ANCHOR_LABELS, PLUGIN_API_VERSION, UNSUPPORTED_TYPE,
     PluginError, PluginExistsError)
+from core import feedback
+from ui.feedback_dialog import open_feedback
 from ui.flowlayout import FlowLayout
 from ui.ui_main import DragHandle, ToggleLabel, ToggleSwitch
 
 
 class PluginInfoPopup(QFrame):
     """Small popup shown by the (i) button next to a plugin: name,
-    version, author and a clickable GitHub link."""
+    version, author and a clickable GitHub link - plus, since v1.7.6,
+    Report a bug / Review for that plugin. ``on_feedback(mode, pid)``
+    opens the feedback window (ui/feedback_dialog.py)."""
 
-    def __init__(self):
+    def __init__(self, on_feedback=None):
         super().__init__(None, Qt.WindowType.Popup)
+        self._on_feedback = on_feedback
+        self._pid = ""
         self.setStyleSheet(
             "QFrame { background: #191c24; border: 1px solid #333947;"
             " border-radius: 10px; }"
@@ -49,12 +55,36 @@ class PluginInfoPopup(QFrame):
             Qt.TextInteractionFlag.TextBrowserInteraction)
         box.addWidget(self.lbl)
 
+        if on_feedback is not None:
+            row = QHBoxLayout()
+            row.setContentsMargins(0, 8, 0, 0)
+            row.setSpacing(6)
+            for label, mode in (("\U0001F41E  Report a bug", feedback.PLUGIN_BUG),
+                                ("\u2B50  Review", feedback.PLUGIN_REVIEW)):
+                b = QPushButton(label)
+                b.setFixedHeight(30)
+                b.setCursor(Qt.CursorShape.PointingHandCursor)
+                b.setStyleSheet(
+                    "QPushButton { background: #2b3a4d; border: 1px solid "
+                    "#5b8dc9; border-radius: 8px; padding: 0 10px; }"
+                    "QPushButton:hover { background: #34495f; }")
+                b.clicked.connect(lambda _c, m=mode: self._feedback(m))
+                row.addWidget(b)
+            row.addStretch()
+            box.addLayout(row)
+
+    def _feedback(self, mode):
+        self.hide()
+        if self._on_feedback is not None and self._pid:
+            self._on_feedback(mode, self._pid)
+
     @staticmethod
     def _esc(text):
         return (str(text).replace("&", "&amp;").replace("<", "&lt;")
                 .replace(">", "&gt;"))
 
     def open_for(self, plugin, anchor):
+        self._pid = plugin.pid
         rows = [
             f"<b style='font-size:15px'>{self._esc(plugin.name)}</b>",
             f"<span style='color:#7a8290'>Version</span> "
@@ -180,7 +210,7 @@ class PluginsPageMixin:
         self.plugin_tab_group.idClicked.connect(self.on_plugin_tab)
         layout.addLayout(tabs_row)
 
-        self.plugin_info_popup = PluginInfoPopup()
+        self.plugin_info_popup = PluginInfoPopup(self.on_plugin_feedback)
         self.store = PluginStore(self.log)
         self.store_tiles_per_row = 4
         self._store_busy = False
@@ -1237,11 +1267,33 @@ class PluginsPageMixin:
         head = QHBoxLayout()
         t = QLabel("Plugin store")
         t.setObjectName("cardtitle")
-        head.addWidget(t)
+        head.addWidget(t, 0, Qt.AlignmentFlag.AlignTop)
         head.addStretch()
+        # v1.7.6: count on top, the two "talk to the developer" buttons
+        # stacked under it - stacked, so the column stays narrow and
+        # nothing gets pushed out of a small window
+        side = QVBoxLayout()
+        side.setSpacing(6)
         self.store_status = QLabel("")
         self.store_status.setObjectName("dim")
-        head.addWidget(self.store_status)
+        side.addWidget(self.store_status, 0, Qt.AlignmentFlag.AlignRight)
+        for label, tip, slot in (
+                ("\U0001F4A1  Wish a plugin",
+                 "Missing a plugin? Describe it - goes straight to the "
+                 "developer, no GitHub account needed.",
+                 self.on_store_wish_plugin),
+                ("\U0001F4E6  Add my plugin",
+                 "Wrote a plugin? Send its GitHub link and it can be "
+                 "added to this store.",
+                 self.on_store_submit_plugin)):
+            b = QPushButton(label)
+            b.setObjectName("linkbtn")
+            b.setFixedSize(170, 30)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.setToolTip(tip)
+            b.clicked.connect(slot)
+            side.addWidget(b, 0, Qt.AlignmentFlag.AlignRight)
+        head.addLayout(side)
         c.addLayout(head)
 
         btns = FlowLayout()
@@ -1558,6 +1610,28 @@ class PluginsPageMixin:
         self.detail_unity_btn.setVisible(False)
         row.addWidget(self.detail_unity_btn)
 
+        # v1.7.6: bug report for exactly this plugin, name + version
+        # travel along
+        self.detail_bug_btn = QPushButton("\U0001F41E  Report a bug")
+        self.detail_bug_btn.setObjectName("linkbtn")
+        self.detail_bug_btn.setFixedHeight(34)
+        self.detail_bug_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.detail_bug_btn.setToolTip(
+            "Something wrong with this plugin? Goes straight to the "
+            "developer, no GitHub account needed.")
+        self.detail_bug_btn.clicked.connect(self.on_store_report_bug)
+        row.addWidget(self.detail_bug_btn)
+
+        self.detail_review_btn = QPushButton("\u2B50  Review")
+        self.detail_review_btn.setObjectName("linkbtn")
+        self.detail_review_btn.setFixedHeight(34)
+        self.detail_review_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.detail_review_btn.setToolTip(
+            "Rate this plugin with 1-5 stars and a few words - goes to "
+            "the plugins channel on Discord.")
+        self.detail_review_btn.clicked.connect(self.on_store_review_plugin)
+        row.addWidget(self.detail_review_btn)
+
         # only shown for a plugin that is actually installed. Uninstalling
         # from here is the same operation as the bin on the Installed
         # page - people who found a plugin in the store look for the way
@@ -1692,6 +1766,28 @@ class PluginsPageMixin:
         entry = self._current_store_entry()
         if entry is not None and entry.unity:
             QDesktopServices.openUrl(QUrl(entry.unity))
+
+    def on_store_wish_plugin(self):
+        open_feedback(self, mode=feedback.PLUGIN_WISH)
+
+    def on_store_submit_plugin(self):
+        open_feedback(self, mode=feedback.PLUGIN_SUBMIT)
+
+    def on_store_report_bug(self):
+        self._open_plugin_feedback(feedback.PLUGIN_BUG)
+
+    def on_store_review_plugin(self):
+        self._open_plugin_feedback(feedback.PLUGIN_REVIEW)
+
+    def _open_plugin_feedback(self, mode):
+        entry = self._current_store_entry()
+        if entry is None:
+            return
+        version = (entry.installed_version if entry.installed
+                   else entry.version) or ""
+        open_feedback(self, mode=mode,
+                      plugin_name=entry.name, plugin_id=entry.pid or "",
+                      plugin_version=version.lstrip("v"))
 
     def _installed_versions(self):
         return {pid: p.version for pid, p in self.plugins.plugins.items()}
@@ -2162,6 +2258,15 @@ class PluginsPageMixin:
         plugin = self.plugins.plugins.get(pid)
         if plugin is not None:
             self.plugin_info_popup.open_for(plugin, anchor)
+
+    def on_plugin_feedback(self, mode, pid):
+        """Report a bug / Review from the (i) popup on Installed."""
+        plugin = self.plugins.plugins.get(pid)
+        if plugin is None:
+            return
+        open_feedback(self, mode=mode, plugin_name=plugin.name,
+                      plugin_id=pid,
+                      plugin_version=str(plugin.version or "").lstrip("v"))
 
     def on_plugin_delete(self, pid):
         plugin = self.plugins.plugins.get(pid)

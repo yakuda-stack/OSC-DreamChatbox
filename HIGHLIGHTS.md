@@ -3,6 +3,13 @@
 The short version of every release — what you will actually notice.
 The full details are in the changelog.
 
+## v1.7.6 – 2026-12-02
+
+- **Send feedback right from the app:** *Options → General → Community → 📝 Send feedback* – wish, feedback, bug or other, straight to the developer. No GitHub account or Discord server needed.
+- **Plugin store:** *💡 Wish a plugin* and *📦 Add my plugin* at the top, *🐞 Report a bug* and *⭐ Review* (1–5 stars) on every plugin's page and in its *(i)* popup.
+- **Nothing sent without your tick:** optional contact info if you want to be asked back; system info and logs only after you agree – *› What is sent* shows exactly what.
+- **Logs button:** *Options → Updates → 🧾 Logs* shows this session, the last start and the one before – a crash from last time is still there after a restart.
+
 ## v1.7.5 – 2026-11-26
 
 - **TranslateGemma for local translation:** Google's translation-only models (4B fast, 12B better, 55 languages) are now in the Local AI model list, marked with ⭐ – pick one and press *📥 Download model*.

@@ -15,7 +15,10 @@ folder:
   including Qt's own "could not load the Qt platform plugin" lines
 
 The file is rewritten on every start, so it is always about the last one
-and never grows. ``fail()`` additionally tries to tell the user (dialog,
+and never grows. Since v1.7.6 the old one is first renamed to
+``previous-start.log`` (one rename, at start): after a crash and a
+restart the crash is still readable - Options -> Updates -> Logs, and
+core/applog.py attaches it to a bug report. ``fail()`` additionally tries to tell the user (dialog,
 else notify-send) where the file is.
 """
 
@@ -36,6 +39,7 @@ import traceback
 from core.constants import APP_NAME, CONFIG_DIR, VERSION
 
 LOG_FILE = CONFIG_DIR / "last-start.log"
+PREVIOUS_FILE = CONFIG_DIR / "previous-start.log"
 
 #: the open log file while the app runs (faulthandler needs it open)
 _fh = None
@@ -46,6 +50,11 @@ def install() -> None:
     global _fh
     try:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        try:
+            if LOG_FILE.exists():
+                os.replace(LOG_FILE, PREVIOUS_FILE)
+        except OSError:
+            pass
         _fh = open(LOG_FILE, "w", encoding="utf-8", buffering=1)
         env = {k: os.environ.get(k, "") for k in
                ("XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP", "QT_QPA_PLATFORM", "APPIMAGE")}

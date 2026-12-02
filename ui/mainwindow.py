@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
 from core.constants import (
     APP_NAME, NOTIFY_APPEAR, NOTIFY_EVENTS, NOTIFY_NEVER, NOTIFY_OUT_APP, NOTIFY_OUT_BOTH, NOTIFY_OUT_VRCHAT, DEFAULT_NOTIFY_PARAM, CHATBOX_INPUT, CHATBOX_LIMIT, CHAT_MODE_LINE, ORIGIN_CHAT, OSC_MIN_SEND_GAP_SEC, OSC_RATE_MAX_SENDS, OSC_RATE_WINDOW_SEC, SLIM_SUFFIX, VERSION)
+from core import applog
 from core.afk import (
     afk_body, afk_param_name, afk_text, format_afk_time, is_afk_value)
 from core.hardware import HardwareMonitor
@@ -1680,6 +1681,7 @@ class MainWindow(ConfigMixin, AppsPageMixin, AdvancedPageMixin,
         # safe to call from ANY thread: print is thread-safe and the
         # signal emit is queued into the GUI thread when needed
         print(msg)
+        applog.add(msg)
         self._log_signal.emit(str(msg))
 
     def _log_gui(self, msg):

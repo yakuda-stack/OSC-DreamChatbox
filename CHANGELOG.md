@@ -7,6 +7,68 @@ All notable changes to OSC-DreamChatbox are documented here.
 🟢 Linux Support: Complete & Stable (v1.2.6)
 
 
+## [v1.7.6] – 2026-12-02
+
+### Added
+
+- **Send feedback from inside the app.** *Options → General → Community →
+  📝 Send feedback* opens a window: pick *Wish*, *Feedback*, *Bug* or
+  *Other*, an optional name, a title and the text. It is posted as a new
+  thread into a forum on the OSC-DreamChatbox Discord server – no GitHub
+  account and no server join needed (`ui/feedback_dialog.py`,
+  `core/feedback.py`).
+- **Contact (optional).** *＋ Add contact* adds up to 5 rows – *Discord*,
+  *E-Mail*, *Fluxer*, *VRChat* or *Other* – so the developer can ask
+  back. Name and contacts are remembered for the next report
+  (`feedback_name`, `feedback_contacts`).
+- **Plugin store: talk to the developer.**
+  - *💡 Wish a plugin* and *📦 Add my plugin* sit at the top right of the
+    store, stacked under the plugin count. *Add my plugin* takes the
+    plugin's GitHub link, its name and what it does, so it can be added
+    to the catalogue.
+  - Every plugin's detail page has *🐞 Report a bug* (name and version
+    travel along) and *⭐ Review* (1–5 stars, a title and a few words).
+  - The *(i)* popup on *Installed* has *🐞 Report a bug* and *⭐ Review*
+    too.
+- **Logs attached to bug reports.** *Attach system info and recent logs*
+  adds the system info (app version, OS, install type, plugin version)
+  and a `logs.txt`: the last 200 lines of this session, the end of
+  `last-start.log` and – only if it contains an error – the previous
+  start. Home folder and user name become `~` and `<user>`.
+  *› What is sent* shows everything before sending (`core/applog.py`).
+- **Logs button.** *Options → General → Updates → 🧾 Logs* shows *This
+  session*, *Last start* and *Previous start* (⚠ when it contains an
+  error) with *Refresh*, *Copy* and *Open log folder*
+  (`ui/logviewer.py`).
+
+### Changed
+
+- **The crash log survives the restart.** `last-start.log` is no longer
+  overwritten on start but renamed to `previous-start.log` first, so a
+  crash from last time can still be read and sent (`core/startlog.py`).
+
+### Privacy
+
+- **You decide what is sent.** The consent box is always needed; system
+  info and logs are needed for bug reports and optional for wishes,
+  feedback, reviews and submissions. Pressing *Send* without them says so
+  above the buttons, scrolls down and outlines the missing box. If sending
+  fails, the window stays open with your text still in it.
+- **Public vs. private.** App feedback goes into a private forum. Plugin
+  wishes, bugs, reviews and submissions go into the public *plugins*
+  forum – there only name, title, text, rating and link are posted;
+  contact info, system info and logs go to the private forum, linked to
+  the public post. The window says which one applies above *Send*.
+- **Relay.** Reports go through a small Cloudflare Worker
+  (`dcb-feedback.sroller108.workers.dev`, `FEEDBACK_URL` in
+  `core/constants.py`). It keeps the Discord webhooks secret, checks
+  lengths, allows 5 reports per hour per connection and does not pass
+  your IP address on. Only contacted when you press *Send*.
+- **No background work.** The session log is a 500-line buffer in memory
+  (one append per log line, no disk access, no timer); the files are only
+  read when the Logs window opens or a report with logs is sent – in a
+  worker thread.
+
 ## [v1.7.5] – 2026-11-26
 
 ### Added

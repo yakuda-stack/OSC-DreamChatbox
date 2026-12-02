@@ -107,6 +107,8 @@ Wichtige Konstanten (Limit, Rate-Limit, Pfade): `core/constants.py`
 | **Plugins (Seite)** | `ui/pages/plugins_page.py` | `core/plugins.py` (Laden, API, Hooks) |
 | **Plugin-Store** | `ui/pages/plugins_page.py` | `core/plugin_store.py`, `config/plugins.json` |
 | **Profile** | `ui/pages/profiles_panel.py` (Seitenleiste) | `core/profiles.py` |
+| **Feedback / Plugin-Wunsch / Plugin-Bug → Discord** | `ui/feedback_dialog.py`, Knöpfe in `ui/pages/options_page.py` (Community) und `ui/pages/plugins_page.py` (Store) | `core/feedback.py`, `core/applog.py` (Logs anhängen), Relay-Adresse `FEEDBACK_URL` in `core/constants.py` |
+| **Logs (Sitzung, letzter + vorheriger Start)** | `ui/logviewer.py`, Knopf in `ui/pages/options_page.py` (Updates) | `core/applog.py` (Puffer im Speicher), `core/startlog.py` (`last-start.log` / `previous-start.log`) |
 | **Options → General** (Updates, Changelog, Linux-Fixes) | `ui/pages/options_page.py`, `ui/docviewer.py` | `core/selfupdate.py`, `core/desktop_integration.py`, `core/vrc_pictures.py` |
 | **Options → OSC** (OSCQuery, Ziel, Slim, Hotkeys, OSC-Input) | `ui/pages/options_page.py`, `ui/osc_param_log.py` | `core/oscquery.py`, `core/queryfix.py`, `core/oscin.py` |
 | **Options → Design** (Themes, Farben, Hintergrund) | `ui/pages/options_page.py` | `core/theming.py`, Stylesheet in `ui/ui_main.py` (`STYLE`) |
