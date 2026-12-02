@@ -210,7 +210,8 @@ Types: `text` `bool` `int` `slider` `choice` `group` `widget`.
 ```json
 {
   "name": "OSCLeash", "id": "oscleash", "version": "1.1.0",
-  "author": "yakuda", "main": "main.py", "image": "logo.png",
+  "author": "yakuda", "discord_id": "123456789012345678",
+  "main": "main.py", "image": "logo.png",
   "description": "...", "short_description": "one line for the list",
   "about": ["## What it does", "", "- point one", "- point two"],
   "unity": "https://github.com/…/releases/download/v2.2.0/OSCLeash.prefab",
@@ -294,6 +295,24 @@ Only plain `http://` and `https://` links with a host survive; anything
 else — `file://`, a scheme-less `github.com/…`, a URL with whitespace in
 it — is dropped without a word, because the value is handed straight to
 the desktop's URL handler.
+
+### `discord_id` — get pinged about your plugin
+
+```json
+"discord_id": "123456789012345678"
+```
+
+Your Discord **user ID** (the long number, not your name; Developer Mode →
+right-click your name → *Copy User ID*). When someone sends a **bug
+report** or a **review** for your plugin from the store, the post in the
+plugins channel on the OSC-DreamChatbox Discord server mentions you, so
+you get a notification — if you are on that server. Leave it out or
+empty for no pings.
+
+The app never sends the ID itself: the feedback relay reads it from your
+`plugin.json` as linked in the official catalogue, so nobody can use a
+report to ping someone else. Keep in mind that the ID is **public** —
+anyone who opens your `plugin.json` on GitHub can read it.
 
 ---
 
@@ -390,3 +409,4 @@ line, which is what it did before.
 - [ ] `"api"` declared only for hard requirements, `api.supports()` for
       the rest
 - [ ] the plugin still loads with every setting at its default
+- [ ] `discord_id` set if you want to hear about bug reports and reviews

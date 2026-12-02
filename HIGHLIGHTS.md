@@ -3,6 +3,10 @@
 The short version of every release — what you will actually notice.
 The full details are in the changelog.
 
+## v1.7.7 – 2026-12-02
+
+- **Plugin authors hear about your report:** bug reports and reviews now ping the plugin's author on Discord – if they added their `discord_id` to the plugin.
+
 ## v1.7.6 – 2026-12-02
 
 - **Send feedback right from the app:** *Options → General → Community → 📝 Send feedback* – wish, feedback, bug or other, straight to the developer. No GitHub account or Discord server needed.

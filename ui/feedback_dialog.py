@@ -577,7 +577,9 @@ class FeedbackDialog(QDialog):
             text=self.text_edit.toPlainText(), name=self.name_edit.text(),
             plugin=self._plugin_field(), contacts=self._contacts(),
             sysinfo=self._sysinfo() if attach else None,
-            rating=self._rating, link=self.link_edit.text())
+            rating=self._rating, link=self.link_edit.text(),
+            plugin_id=self.plugin_id if self.mode in (
+                feedback.PLUGIN_BUG, feedback.PLUGIN_REVIEW) else "")
 
         def work():
             logs = applog.collect() if attach else ""

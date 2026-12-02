@@ -7,6 +7,20 @@ All notable changes to OSC-DreamChatbox are documented here.
 🟢 Linux Support: Complete & Stable (v1.2.6)
 
 
+## [v1.7.7] – 2026-12-02
+
+### Added
+
+- **Plugin authors get pinged.** A new, optional `plugin.json` key
+  `discord_id` (the author's Discord user ID). When someone sends a
+  *🐞 Report a bug* or a *⭐ Review* for that plugin, the post in the
+  plugins channel mentions the author, so they get a notification if they
+  are on the server. The app only sends the plugin's id; the relay reads
+  the `discord_id` itself from the `plugin.json` linked in the official
+  catalogue, so a report can never ping anyone else. Documented in
+  `docs/PLUGIN_API.md` and in the `_reference` block of
+  `example_template`. Plugin API stays at v2 – older apps ignore the key.
+
 ## [v1.7.6] – 2026-12-02
 
 ### Added

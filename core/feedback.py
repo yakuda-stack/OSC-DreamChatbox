@@ -139,7 +139,8 @@ def clean_contacts(contacts):
 
 
 def build_payload(kind, title, text, name="", plugin="", sysinfo=None,
-                  contacts=None, logs="", rating=0, link=""):
+                  contacts=None, logs="", rating=0, link="",
+                  plugin_id=""):
     """The JSON body for the relay. ``consent`` is always True: the
     dialog does not call this before the box is ticked."""
     payload = {
@@ -151,6 +152,10 @@ def build_payload(kind, title, text, name="", plugin="", sysinfo=None,
     }
     if plugin:
         payload["plugin"] = plugin
+    if plugin_id:
+        # the relay looks the author's discord_id up itself, from the
+        # plugin.json in the official catalogue - the app never sends an ID
+        payload["plugin_id"] = str(plugin_id)[:64]
     if kind == PLUGIN_SUBMIT and link:
         payload["link"] = link.strip()[:MAX_LINK]
     if kind == PLUGIN_REVIEW and rating:

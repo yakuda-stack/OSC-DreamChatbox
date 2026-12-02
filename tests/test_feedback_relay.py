@@ -136,3 +136,12 @@ def test_submit_needs_github_link():
                                link=" https://github.com/me/my-plugin ")
     assert p["link"] == "https://github.com/me/my-plugin"
     assert k in feedback.PLUGIN_KINDS
+
+
+def test_plugin_id_travels_but_never_a_discord_id():
+    p = feedback.build_payload(feedback.PLUGIN_BUG, "Crash", "crashes on start",
+                               plugin="World Stats (world_stats)",
+                               plugin_id="world_stats")
+    assert p["plugin_id"] == "world_stats"
+    assert "discord_id" not in p
+    assert "plugin_id" not in feedback.build_payload("bug", "T", "t")
