@@ -7,6 +7,16 @@ All notable changes to OSC-DreamChatbox are documented here.
 🟢 Linux Support: Complete & Stable (v1.2.6)
 
 
+## [v1.7.8] – 2026-12-03
+
+### Fixed
+
+- **Start failed with `Qt_6.x_PRIVATE_API' not found` (Linux, install
+  script).** With a system Qt folder in `LD_LIBRARY_PATH`, the system's Qt
+  libraries were loaded next to the ones inside the PyQt6 wheel. The app now
+  restarts itself once with the wheel's folder first; programs it launches
+  still get your original value (`core/qtlibs.py`).
+
 ## [v1.7.7] – 2026-12-02
 
 ### Added

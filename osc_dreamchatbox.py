@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-OSC-DreamChatbox v1.7.7
+OSC-DreamChatbox v1.7.8
 A clean VRChat OSC chatbox sender.
 
 Entry point only – the actual code lives in:
@@ -97,6 +97,10 @@ def main():
         from core import stt_child
         pos = sys.argv.index(mic_host.HELPER_FLAG)
         sys.exit(stt_child.main(sys.argv[pos + 1:]))
+    # A system Qt in LD_LIBRARY_PATH must not get mixed into the wheel's
+    # Qt - may restart the process once, see core/qtlibs.py.
+    from core import qtlibs
+    qtlibs.ensure()
     # Terminal mode: same check-before-Qt reasoning as the helper above.
     # It swaps QtWidgets/QtGui for stand-ins, which only works while
     # nothing has imported them yet - see core/headless.py.

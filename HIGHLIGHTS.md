@@ -3,6 +3,10 @@
 The short version of every release — what you will actually notice.
 The full details are in the changelog.
 
+## v1.7.8 – 2026-12-03
+
+- **Linux start fix:** the app no longer fails with `Qt_6.x_PRIVATE_API' not found` when your system's Qt gets in the way.
+
 ## v1.7.7 – 2026-12-02
 
 - **Plugin authors hear about your report:** bug reports and reviews now ping the plugin's author on Discord – if they added their `discord_id` to the plugin.
