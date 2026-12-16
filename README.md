@@ -240,9 +240,9 @@ Shows what you are listening to — **Spotify, Apple Music, YT Music, browsers, 
 
 - Toggle artist / title (adjustable max length) / time / progress songbar individually
 - Time with or without seconds, and the digits can be rendered as **superscript** to save height
-- **Synced lyrics** from six sources — the current line, only fetched while the checkbox is on
+- **Synced lyrics** from five sources — the current line, only fetched while the checkbox is on
   - **Max length** slider: shortens long lines so the songbar, box frame and slim characters still fit (default: no limit)
-  - **LRCLIB** · **LyricsPlus** · **Better Lyrics** on by default; **Paxsenix** · **KuGou** · **Musixmatch** one tick away
+  - **LRCLIB** · **LyricsPlus** · **Better Lyrics** on by default; **KuGou** · **Musixmatch** one tick away
   - Tried in that order, first synced hit wins — a source further down is only ever contacted when everything above it came back empty, so a song LRCLIB knows costs exactly one request
   - Your own `.lrc` files still beat all of them
 - **Songbar size slider** and **time position** — put the time before, after or around the bar so everything fits on **one line**:
@@ -730,7 +730,6 @@ press **Send** in a feedback window.
 | `lrclib.net` | song lyrics for the current track | only with lyrics on |
 | `lyricsplus.binimum.org` *(+2 mirrors)* | lyrics, when LRCLIB has nothing | only with lyrics on and LyricsPlus ticked (default) |
 | `lyrics-api.boidu.dev` | lyrics, when the two above have nothing | only with lyrics on and Better Lyrics ticked (default) |
-| `lyrics.paxsenix.org` | lyrics from the Apple Music catalogue | only when you tick Paxsenix |
 | `lyrics.kugou.com`, `mobileservice.kugou.com` | lyrics, large CJK catalogue | only when you tick KuGou |
 | `apic-desktop.musixmatch.com` | lyrics via a guest token | only when you tick Musixmatch |
 | `raw.githubusercontent.com` / `codeload.github.com` | plugin catalogue and plugin downloads | opening the Plugins page, and on install/update |
@@ -769,7 +768,7 @@ kernel driver, no system service and no file outside your home directory.
 
 * **Independence:** OSC-DreamChatbox is an independent open-source implementation and is not affiliated with, endorsed by, or using code from MagicChatbox.
 * **Trademarks:** VRChat is a registered trademark of VRChat Inc. This project is an independent third-party tool and is not affiliated with or endorsed by VRChat Inc.
-* **Lyrics:** Song lyrics displayed by the app are fetched from LRCLIB, LyricsPlus, Better Lyrics, Paxsenix, KuGou or Musixmatch and remain the intellectual property of their respective copyright holders. The endpoint list is derived from [Meld](https://github.com/FrancescoGrazioso/Meld) (GPL-3.0).
+* **Lyrics:** Song lyrics displayed by the app are fetched from LRCLIB, LyricsPlus, Better Lyrics, KuGou or Musixmatch and remain the intellectual property of their respective copyright holders. The endpoint list is derived from [Meld](https://github.com/FrancescoGrazioso/Meld) (GPL-3.0).
 * **Translation endpoints:** LibreTranslate on `translate.adminforge.de` is the default and needs no key (operated by adminForge, Germany – "no tracking, no logging"). If you pick *Google Translate* you can enter your **own API key**, which routes the request through the official Google Cloud Translation API (your project, your quota). Without a key the app falls back to the unofficial, undocumented Google endpoint — shared by everyone and throttled or blocked by Google at any time, so **use at your own risk**. For heavy or reliable use, enter an API key or run LibreTranslate locally.
 * **Third-party licenses:** A full list of every dependency, external service and system tool — with licenses, attribution and the GPL/LGPL source offer for the AppImage — is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

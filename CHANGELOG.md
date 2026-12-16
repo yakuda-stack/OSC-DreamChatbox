@@ -7,6 +7,24 @@ All notable changes to OSC-DreamChatbox are documented here.
 🟢 Linux Support: Complete & Stable (v1.2.6)
 
 
+## [v1.7.9] – 2026-12-16
+
+### Fixed
+
+- **Musixmatch showed random letters instead of lyrics.** Musixmatch now
+  answers guest requests with a dummy token and scrambled fake lyrics. The
+  dummy token is rejected, and the returned track has to match the song
+  that is playing (`core/lyrics_sources.py`). While Musixmatch keeps
+  blocking guest access, this source will usually find nothing.
+- **Search hits from the extra sources were always rejected.** The score
+  check expected a field only LRCLIB sends (`core/lyrics.py`).
+
+### Removed
+
+- **Paxsenix as a lyrics source.** The service removed the search the app
+  relies on, so it could not find anything. If it was ticked, it is
+  dropped from your settings automatically.
+
 ## [v1.7.8] – 2026-12-03
 
 ### Fixed

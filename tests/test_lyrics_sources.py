@@ -49,7 +49,7 @@ def test_what_comes_out_can_be_read_back_in():
 
 
 # --------------------------------------------------------------------
-# TTML (Better Lyrics, Paxsenix)
+# TTML (Better Lyrics)
 # --------------------------------------------------------------------
 TTML = """<tt xmlns="http://www.w3.org/ns/ttml"><body><div>
   <p begin="00:00:12.340" end="00:00:15.000">hello</p>
@@ -119,13 +119,18 @@ def test_turning_everything_off_is_respected():
     assert normalize_sources([]) == []
 
 
+def test_paxsenix_is_no_longer_offered():
+    assert "paxsenix" not in SOURCE_IDS
+    assert normalize_sources(["lrclib", "paxsenix"]) == ["lrclib"]
+
+
 def test_a_set_survives_the_round_trip():
     # the checkbox handler builds one before storing it
     assert normalize_sources({"lrclib", "kugou"}) == ["lrclib", "kugou"]
 
 
 def test_the_unofficial_ones_are_off_by_default():
-    for sid in ("paxsenix", "kugou", "musixmatch"):
+    for sid in ("kugou", "musixmatch"):
         assert sid in SOURCE_IDS
         assert sid not in DEFAULT_SOURCES
 

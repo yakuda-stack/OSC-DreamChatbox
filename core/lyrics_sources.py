@@ -3,13 +3,12 @@ core/lyrics_sources.py – where synced lyrics can come from.
 
 LRCLIB alone misses a lot: anything released in the last few weeks,
 anything with a non-Latin title, and most of what plays through YouTube
-with a third-party upload's metadata. This module adds five more places
+with a third-party upload's metadata. This module adds four more places
 to look, all reachable without an API key.
 
     lrclib        lrclib.net                     open database, no key
     lyricsplus    lyricsplus.binimum.org (+2)    aggregator, no key
     betterlyrics  lyrics-api.boidu.dev           TTML, word timings
-    paxsenix      lyrics.paxsenix.org            Apple Music catalogue
     kugou         lyrics.kugou.com               huge CJK catalogue
     musixmatch    apic-desktop.musixmatch.com    guest token, unofficial
 
@@ -191,46 +190,6 @@ def _fetch_betterlyrics(ctx):
     return (lrc, ctx.artist, ctx.title) if lrc else None
 
 
-def _fetch_paxsenix(ctx):
-    """Paxsenix - searches Apple Music, then pulls that track's lyrics.
-
-    Two round trips, so the search hits are scored before the second one
-    is spent: taking the first result blindly is how you end up with a
-    karaoke cover's timings under the original recording.
-    """
-    base = "https://lyrics.paxsenix.org"
-    query = f"{ctx.clean_artist} {ctx.clean_title}".strip()
-    hits = http_json(base + "/apple-music/search", {"q": query}) or []
-    scored = []
-    for hit in hits[:20]:
-        if not isinstance(hit, dict):
-            continue
-        h_title = hit.get("trackName") or hit.get("songName") or ""
-        h_artist = hit.get("artistName") or ""
-        # Apple reports milliseconds; everything in this app is seconds
-        h_dur = int((hit.get("duration") or 0) / 1000)
-        score = ctx.score(h_title, h_artist, h_dur)
-        if score > 0 and hit.get("id"):
-            scored.append((score, hit["id"], h_artist, h_title))
-    scored.sort(key=lambda s: s[0], reverse=True)
-    for _score, track_id, h_artist, h_title in scored[:3]:
-        try:
-            data = http_json(base + "/apple-music/lyrics", {"id": track_id})
-        except Exception:
-            continue
-        data = data or {}
-        lrc = ttml_to_lrc(data.get("ttmlContent"))
-        if not lrc:
-            # ELRC is LRC with word timings in angle brackets; the
-            # parser on the other side ignores what it does not know,
-            # but stripping them here keeps the chatbox line clean
-            raw = data.get("elrcMultiPerson") or data.get("elrc") or ""
-            lrc = re.sub(r"<[^>]*>", "", raw).strip()
-        if lrc:
-            return lrc, h_artist, h_title
-    return None
-
-
 def _fetch_kugou(ctx):
     """KuGou - search for a lyrics candidate, then download it.
 
@@ -296,7 +255,7 @@ def _musixmatch_token():
         token = (message.get("body") or {}).get("user_token") or ""
         # the API hands out this placeholder instead of an error when it
         # does not feel like issuing a real one
-        if not token or token.startswith("UpgradeOnly"):
+        if not token.strip("0") or token.startswith("UpgradeOnly"):
             return None
         _mxm_token = token
         return token
@@ -319,6 +278,12 @@ def _fetch_musixmatch(ctx):
     }, {"User-Agent": BROWSER_UA, "Cookie": "AWSELB=0; AWSELBCORS=0"})
     body = ((data or {}).get("message") or {}).get("body") or {}
     calls = body.get("macro_calls") or {}
+    track = (((calls.get("matcher.track.get") or {}).get("message") or {})
+             .get("body") or {}).get("track") or {}
+    if ctx.score(track.get("track_name") or "",
+                 track.get("artist_name") or "",
+                 track.get("track_length") or 0) <= 0:
+        return None
     subs = (((calls.get("track.subtitles.get") or {}).get("message") or {})
             .get("body") or {}).get("subtitle_list") or []
     for entry in subs:
@@ -341,9 +306,6 @@ SOURCES = (
     ("betterlyrics", "Better Lyrics", True,
      ("lyrics-api.boidu.dev \u2013 serves Apple's TTML, which carries "
       "the tightest timings of anything in this list.")),
-    ("paxsenix", "Paxsenix", False,
-     ("Searches the Apple Music catalogue, then pulls that track's "
-      "lyrics. Two round trips, so it is off by default.")),
     ("kugou", "KuGou", False,
      ("A Chinese service with an enormous CJK catalogue and a thin one "
       "for everything else. Worth switching on if you listen to "
@@ -362,7 +324,6 @@ SOURCES = (
 FETCHERS = {
     "lyricsplus": _fetch_lyricsplus,
     "betterlyrics": _fetch_betterlyrics,
-    "paxsenix": _fetch_paxsenix,
     "kugou": _fetch_kugou,
     "musixmatch": _fetch_musixmatch,
 }

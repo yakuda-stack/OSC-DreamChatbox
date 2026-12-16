@@ -3,6 +3,11 @@
 The short version of every release — what you will actually notice.
 The full details are in the changelog.
 
+## v1.7.9 – 2026-12-16
+
+- **No more random letters as lyrics:** Musixmatch now sends fake lyrics to apps without an account – they are filtered out. Until that changes, Musixmatch will usually find nothing, so keep the other sources ticked.
+- **Paxsenix is gone from the lyrics sources:** the service removed its search, so it could not find anything anymore.
+
 ## v1.7.8 – 2026-12-03
 
 - **Linux start fix:** the app no longer fails with `Qt_6.x_PRIVATE_API' not found` when your system's Qt gets in the way.

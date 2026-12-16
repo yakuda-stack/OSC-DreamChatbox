@@ -34,7 +34,7 @@ Performance rules:
 LRCLIB is the first place we look and the one this chain was built
 around. When it comes back empty the additional sources in
 core/lyrics_sources.py are tried in turn - LyricsPlus, Better Lyrics,
-Paxsenix, KuGou, Musixmatch - each one gated by its own checkbox, each
+KuGou, Musixmatch - each one gated by its own checkbox, each
 one only ever contacted after everything above it found nothing. A song
 LRCLIB knows therefore costs exactly what it always did.
 
@@ -203,7 +203,8 @@ class _SourceContext:
         rest of this module already enforces."""
         return _score_hit({"trackName": hit_title,
                            "artistName": hit_artist,
-                           "duration": hit_duration},
+                           "duration": hit_duration,
+                           "syncedLyrics": True},
                           self.artist, self.title, self.length)
 
 
