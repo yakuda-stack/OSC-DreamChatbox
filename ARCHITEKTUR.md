@@ -112,6 +112,7 @@ Wichtige Konstanten (Limit, Rate-Limit, Pfade): `core/constants.py`
 | **Options → General** (Updates, Changelog, Linux-Fixes) | `ui/pages/options_page.py`, `ui/docviewer.py` | `core/selfupdate.py`, `core/desktop_integration.py`, `core/vrc_pictures.py` |
 | **Options → OSC** (OSCQuery, Ziel, Slim, Hotkeys, OSC-Input) | `ui/pages/options_page.py`, `ui/osc_param_log.py` | `core/oscquery.py`, `core/queryfix.py`, `core/oscin.py` |
 | **Options → Design** (Themes, Farben, Hintergrund) | `ui/pages/options_page.py` | `core/theming.py`, Stylesheet in `ui/ui_main.py` (`STYLE`) |
+| **Tray-Icon** (Options → General → Window: minimieren/schließen/starten in den Tray) | `ui/tray.py`, Schalter in `ui/pages/options_page.py`, `changeEvent`/`closeEvent`/`quit_app` in `ui/mainwindow.py` | Start versteckt in `osc_dreamchatbox.py` (`_run_window`), Keys app-weit in `core/profiles.py` |
 | **Benachrichtigungston** | `ui/pages/options_page.py` (`on_notify_*`) | `core/notifysound.py` |
 | **Terminal-Modus (--headless)** | – | `core/headless.py`, `core/qtstub.py` (Qt-Attrappen) |
 | **Config laden/speichern/migrieren** | `ui/config_mixin.py` | `core/atomicfile.py`, `core/osinfo.py` (Pfade) |

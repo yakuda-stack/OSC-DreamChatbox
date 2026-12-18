@@ -3,6 +3,10 @@
 The short version of every release — what you will actually notice.
 The full details are in the changelog.
 
+## v1.8.0 – 2026-12-18
+
+- **System tray:** minimize or close the app to the tray, and start it straight in the tray – perfect with autostart (Options → General → Window).
+
 ## v1.7.9 – 2026-12-16
 
 - **No more random letters as lyrics:** Musixmatch now sends fake lyrics to apps without an account – they are filtered out. Until that changes, Musixmatch will usually find nothing, so keep the other sources ticked.

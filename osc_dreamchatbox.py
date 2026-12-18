@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-OSC-DreamChatbox v1.7.9
+OSC-DreamChatbox v1.8.0
 A clean VRChat OSC chatbox sender.
 
 Entry point only – the actual code lives in:
@@ -217,7 +217,10 @@ def _run_window():
             win.log(_MIGRATION[1])
     except Exception:
         pass
-    win.show()
+    from ui.tray import TrayIcon
+    win.tray = TrayIcon(win, win.windowIcon())
+    if not win.tray.start_hidden():
+        win.show()
     from core import startlog
     startlog.started()
     # after show(), so the dialog has a window to sit on top of instead

@@ -70,6 +70,8 @@ APP_WIDE_KEYS = frozenset((
     # how the window looks
     "theme", "theme_colors", "theme_background", "theme_opacity",
     "debug",
+    # tray behaviour (ui/tray.py)
+    "minimize_to_tray", "close_to_tray", "start_minimized_to_tray",
 ))
 
 #: profile keys that say which plugins the setup uses: plugin_<id>

@@ -7,6 +7,16 @@ All notable changes to OSC-DreamChatbox are documented here.
 🟢 Linux Support: Complete & Stable (v1.2.6)
 
 
+## [v1.8.0] – 2026-12-18
+
+### Added
+
+- **System tray** (Options → General → Window, community request): *Minimize
+  to tray*, *Close button minimizes to tray* and *Start minimized to tray*.
+  Click the tray icon to show/hide the window, right-click → Quit
+  (`ui/tray.py`). App-wide, not saved in profiles. On desktops without a
+  tray the switches are disabled, so the window can never get lost.
+
 ## [v1.7.9] – 2026-12-16
 
 ### Fixed

@@ -460,6 +460,8 @@ Own **Plugins** page with two tabs: **Installed** and **Store**.
 
 **Enforce plugin setting limits** (Options → General → Plugins, on by default) — keeps every number setting of a plugin inside the min/max from its `plugin.json`, even when the config file was edited by hand.
 
+**System tray** (Options → General → Window) — *Minimize to tray*, *Close button minimizes to tray* (quit from the tray menu) and *Start minimized to tray* (handy with autostart). Click the tray icon to show/hide the window. Without a system tray on your desktop the switches stay off.
+
 **Update directly in the app (Windows):** *Check for updates* finds a new version → **Download & install** fetches the setup, starts it and closes the app. Settings, profiles and plugins stay.
 
 **Send feedback** (Options → General → Community, v1.7.6) — wish, feedback, bug or other, with an optional name, a title, the text and up to 5 optional contacts (Discord, E-Mail, Fluxer, VRChat, Other). It lands as a thread in a forum channel on the Discord server — no GitHub account, no server join. Before sending you agree; for bug reports also that system info and recent logs (home folder and user name hidden) go along — *› What is sent* shows everything first.
@@ -658,6 +660,7 @@ OSC-DreamChatbox/
 │   ├── aio_edit.py       #   multi-line AIO string editor
 │   ├── history_edit.py   #   ↑ / ↓ history for a text field
 │   ├── osc_param_log.py  #   live OSC avatar parameter log window
+│   ├── tray.py           #   system tray icon (minimize/close/start to tray)
 │   ├── pages/            #   one file per page
 │   │   ├── apps_page.py
 │   │   ├── custom_box.py

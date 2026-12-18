@@ -637,6 +637,35 @@ class OptionsPageMixin:
         prof.addLayout(exit_row)
         general_lay.addWidget(prof_card)
 
+        # ---- Window: tray icon (ui/tray.py)
+        from ui import tray
+        tray_ok = tray.available()
+        win_card, win_lay = self._opt_card(
+            "Window",
+            "Keep the app running in the system tray. Click the tray icon "
+            "to show or hide the window, right-click it to quit."
+            if tray_ok else
+            "Your desktop has no system tray, so these switches are "
+            "turned off.")
+        self.tray_toggles = {}
+        for key, text in (
+                (tray.MINIMIZE_KEY, "Minimize to tray"),
+                (tray.CLOSE_KEY,
+                 "Close button minimizes to tray  (quit from the tray menu)"),
+                (tray.START_KEY,
+                 "Start minimized to tray  (handy with autostart)")):
+            row = QHBoxLayout()
+            sw = ToggleSwitch()
+            sw.setChecked(bool(self.cfg.get(key, False)))
+            sw.setEnabled(tray_ok)
+            sw.toggled.connect(
+                lambda on, k=key: self.on_tray_option_toggled(k, on))
+            row.addWidget(sw)
+            row.addWidget(ToggleLabel(text, sw, wrap=True), 1)
+            win_lay.addLayout(row)
+            self.tray_toggles[key] = sw
+        general_lay.addWidget(win_card)
+
         # ---- Terminal mode (core/headless.py)
         term_card, term = self._opt_card(
             "Terminal mode",
@@ -785,7 +814,7 @@ class OptionsPageMixin:
                 "osc-dreamchatbox --headless")
             return
         self.log("Switching to terminal mode ...")
-        self.close()                # runs closeEvent: the whole tidy-up
+        self.quit_app()             # runs closeEvent: the whole tidy-up
         instancelock.release()      # -> the terminal may start now
         from PyQt6.QtWidgets import QApplication
         QApplication.quit()
@@ -1275,7 +1304,7 @@ class OptionsPageMixin:
                 f"It is here: {path}")
             return
         self.log(f"Update {tag}: installer started, closing ...")
-        self.close()
+        self.quit_app()
         from PyQt6.QtWidgets import QApplication
         QApplication.quit()
 
@@ -1490,6 +1519,14 @@ class OptionsPageMixin:
         self.save_config()
         self.plugins.enforce_limits = bool(on)
         self.log(f"Enforce plugin setting limits: {'ON' if on else 'OFF'}")
+
+    def on_tray_option_toggled(self, key, on):
+        self.cfg[key] = bool(on)
+        self.save_config()
+        tray = getattr(self, "tray", None)
+        if tray is not None:
+            tray.update_visibility()
+        self.log(f"{key}: {'ON' if on else 'OFF'}")
 
     def on_instant_send_toggled(self, on):
         self.cfg["osc_instant_send"] = bool(on)

@@ -14,7 +14,7 @@ import queue as _queue
 import threading
 import time
 from pathlib import Path
-from PyQt6.QtCore import QTimer, Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QTimer, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
 from core.constants import (
@@ -1689,7 +1689,43 @@ class MainWindow(ConfigMixin, AppsPageMixin, AdvancedPageMixin,
         if self.debug_console is not None:
             self.debug_console.log(msg)
 
+    def _tray_wants(self, key):
+        """True if the tray icon exists (window mode only) and the
+        switch `key` from ui/tray.py is on."""
+        tray = getattr(self, "tray", None)
+        return tray is not None and tray.enabled(key)
+
+    def changeEvent(self, ev):
+        super().changeEvent(ev)
+        if (ev is not None
+                and ev.type() == QEvent.Type.WindowStateChange
+                and self.isMinimized()
+                and self._tray_wants("minimize_to_tray")):
+            QTimer.singleShot(0, self.tray.hide_to_tray)
+
+    def quit_app(self):
+        """Really quit, even with "close to tray" on: runs the whole
+        closeEvent tidy-up. The caller ends the event loop."""
+        self._quitting = True
+        if self.isVisible():
+            self.close()
+        else:
+            from PyQt6.QtGui import QCloseEvent
+            self.closeEvent(QCloseEvent())
+
     def closeEvent(self, ev):
+        if (ev is not None and not getattr(self, "_quitting", False)
+                and self._tray_wants("close_to_tray")):
+            ev.ignore()
+            self.tray.hide_to_tray()
+            return
+        if getattr(self, "_closed_done", False):
+            super().closeEvent(ev)
+            return
+        self._closed_done = True
+        tray = getattr(self, "tray", None)
+        if tray is not None:
+            tray.icon.hide()
         # ORDER MATTERS. The config used to be written last, AFTER
         # libre_server.stop_sync(), which waits for a process to die and
         # can take several seconds. Anything that went wrong in there -
