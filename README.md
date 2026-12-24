@@ -139,6 +139,8 @@ Grab `OSC-DreamChatbox-<version>-setup.exe` from the **[releases page](https://g
 
 Your config lives in `%APPDATA%\OSC-DreamChatbox` and **survives an uninstall** — settings, plugins and themes are still there after a reinstall.
 
+🛠️ Want to build the `.exe` yourself? → **[INSTALL.md](INSTALL.md)**
+
 <details>
 <summary>From source</summary>
 
@@ -158,8 +160,11 @@ If PowerShell blocks the activation:
 <details>
 <summary>Build the .exe yourself</summary>
 
+Step-by-step guide (English / Deutsch): **[INSTALL.md](INSTALL.md)**
+
 ```powershell
-.\packaging\windows\build-exe.ps1 -NoConsole
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\packaging\windows\make-release.ps1
 ```
 
 Full details, including the `MSVCP140.dll` trap, in **[packaging/windows/README-BUILD.md](packaging/windows/README-BUILD.md)**.
@@ -679,6 +684,7 @@ OSC-DreamChatbox/
 │       ├── installer.iss           Inno Setup installer
 │       ├── dreamtemp-helper.ps1    elevated temperature helper
 │       └── README-BUILD.md         full build guide
+├── INSTALL.md            # build the Windows .exe yourself (EN/DE)
 ├── install.sh            # one-line installer (Linux)
 ├── scripts/              # build scripts (AppImage)
 ├── tests/                # pytest tests + smoke.py (starts the real app once)
