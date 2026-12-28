@@ -9,10 +9,12 @@ tucked under the line it belongs to instead of eating a whole line.
     normal        hallo            012345689
     superscript   ᴴᴬᴸᴸᴼ            ⁰¹²³⁴⁵⁶⁷⁸⁹
     subscript     ₕₐₗₗₒ            ₀₁₂₃₄₅₆₇₈₉
+    tiny          ʰᵃˡˡᵒ            ⁰¹²³⁴⁵⁶⁷⁸⁹
 
 Unicode does NOT have a complete alphabet for either variant - that is
 the whole catch. Superscript has no `q`, subscript is missing a good
-half of the letters (b c d f g q w y z). A character without a mapping
+half of the letters (b c d f g q w y z). Tiny is superscript with real
+lowercase letters - the narrowest of the three. A character without a mapping
 is passed through unchanged, so the word simply comes out mixed rather
 than mangled.
 
@@ -32,6 +34,7 @@ import re
 STYLE_NORMAL = "normal"
 STYLE_SUPER = "super"
 STYLE_SUB = "sub"
+STYLE_TINY = "tiny"
 
 # what a dropdown offers, in this order. Index = position in the combo,
 # value = what lands in the config.
@@ -39,8 +42,9 @@ STYLE_CHOICES = (
     ("Normal  \u2013  hallo", STYLE_NORMAL),
     ("Superscript  \u2013  \u1D34\u1D2C\u1D38\u1D38\u1D3C", STYLE_SUPER),
     ("Subscript  \u2013  \u2095\u2090\u2097\u2097\u2092", STYLE_SUB),
+    ("Tiny  \u2013  \u02B0\u1D43\u02E1\u02E1\u1D52", STYLE_TINY),
 )
-#: the same three, labelled for a narrow column. The Hardware card sits
+#: the same four, labelled for a narrow column. The Hardware card sits
 #: a style dropdown next to a text input inside a half-width card, where
 #: "Superscript  -  \u1D34\u1D2C\u1D38\u1D38\u1D3C" does not fit - and a clipped label would hide
 #: exactly the preview that makes the choice obvious without reading.
@@ -48,8 +52,9 @@ COMPACT_STYLE_CHOICES = (
     ("Normal", STYLE_NORMAL),
     ("Small  \u1D34\u1D2C\u1D38\u1D38\u1D3C", STYLE_SUPER),
     ("Low  \u2095\u2090\u2097\u2097\u2092", STYLE_SUB),
+    ("Tiny  \u02B0\u1D43\u02E1\u02E1\u1D52", STYLE_TINY),
 )
-# same three for a field that only ever holds digits (the music timer)
+# the choices for a field that only ever holds digits (the music timer)
 DIGIT_STYLE_CHOICES = (
     ("Normal  \u2013  0123456789", STYLE_NORMAL),
     ("Superscript  \u2013  \u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076"
@@ -103,17 +108,29 @@ _SUB_DIGITS = {
 _SUB_EXTRA = {"+": "\u208A", "-": "\u208B", "=": "\u208C",
               "(": "\u208D", ")": "\u208E"}
 
+# Tiny: the lowercase modifier letters. Unlike the superscript capitals
+# they form one even-looking set; only q is missing here as well.
+_TINY_LETTERS = {
+    "a": "\u1D43", "b": "\u1D47", "c": "\u1D9C", "d": "\u1D48",
+    "e": "\u1D49", "f": "\u1DA0", "g": "\u1D4D", "h": "\u02B0",
+    "i": "\u2071", "j": "\u02B2", "k": "\u1D4F", "l": "\u02E1",
+    "m": "\u1D50", "n": "\u207F", "o": "\u1D52", "p": "\u1D56",
+    "r": "\u02B3", "s": "\u02E2", "t": "\u1D57", "u": "\u1D58",
+    "v": "\u1D5B", "w": "\u02B7", "x": "\u02E3", "y": "\u02B8",
+    "z": "\u1DBB",
+}
+
 _MAPS = {
     STYLE_SUPER: (_SUPER_LETTERS, _SUPER_DIGITS, _SUPER_EXTRA),
     STYLE_SUB: (_SUB_LETTERS, _SUB_DIGITS, _SUB_EXTRA),
+    STYLE_TINY: (_TINY_LETTERS, _SUPER_DIGITS, _SUPER_EXTRA),
 }
 
 
 def normalize(style):
     """Anything unknown (older config, typo) means 'leave it alone'."""
     style = str(style or STYLE_NORMAL).strip().lower()
-    return style if style in (STYLE_NORMAL, STYLE_SUPER, STYLE_SUB) \
-        else STYLE_NORMAL
+    return style if style in _MAPS else STYLE_NORMAL
 
 
 def _convert(text, style, digits_only):
@@ -182,7 +199,7 @@ def preview(style, sample="hallo"):
 
 
 # --------------------------------------------------------------------
-# inline markers:  {super/"word"}   {sub/"word"}
+# inline markers:  {super/"word"}   {sub/"word"}   {tiny/"word"}
 # --------------------------------------------------------------------
 # The dropdowns style a whole field. These style one word inside a
 # custom string instead, so a hardware line can read
@@ -195,19 +212,19 @@ def preview(style, sample="hallo"):
 # a trailing space is a real thing to want ({super/"gpu "}) and there is
 # no other way to write it - everything outside the quotes is trimmed.
 INLINE_RE = re.compile(
-    r'\{\s*(super(?:script)?|sup|sub(?:script)?)\s*/\s*([^{}]*?)\s*\}',
+    r'\{\s*(super(?:script)?|sup|sub(?:script)?|tiny)\s*/\s*([^{}]*?)\s*\}',
     re.IGNORECASE)
 
 #: matches only the opening part, so apply_template() can recognise a
 #: style marker and leave it for apply_inline() instead of treating it
 #: as an unknown placeholder and deleting it
 INLINE_KEY_RE = re.compile(
-    r'^\s*(super(?:script)?|sup|sub(?:script)?)\s*/', re.IGNORECASE)
+    r'^\s*(super(?:script)?|sup|sub(?:script)?|tiny)\s*/', re.IGNORECASE)
 
-INLINE_HINT = '{super/"word"}  {sub/"word"}'
+INLINE_HINT = '{super/"word"}  {sub/"word"}  {tiny/"word"}'
 
 # --------------------------------------------------------------------
-# region tags:  {sup}...{/sup}   {sub}...{/sub}
+# region tags:  {sup}...{/sup}   {sub}...{/sub}   {tiny}...{/tiny}
 # --------------------------------------------------------------------
 # The slash form above styles ONE piece of content. That falls apart as
 # soon as the region should span several placeholders and the text
@@ -224,7 +241,7 @@ INLINE_HINT = '{super/"word"}  {sub/"word"}'
 # being dropped. Forgetting {/sup} in a 300 character field is easy, and
 # "the rest came out small" is a mistake you can see and fix instantly -
 # a marker that silently did nothing is not.
-_STYLE_WORD = r"(?:super(?:script)?|sup|sub(?:script)?)"
+_STYLE_WORD = r"(?:super(?:script)?|sup|sub(?:script)?|tiny)"
 REGION_TAG_RE = re.compile(
     r"\{\s*(/?)\s*(" + _STYLE_WORD + r")\s*\}", re.IGNORECASE)
 
@@ -233,11 +250,19 @@ REGION_TAG_RE = re.compile(
 REGION_KEY_RE = re.compile(
     r"^\s*/?\s*" + _STYLE_WORD + r"\s*$", re.IGNORECASE)
 
-REGION_HINT = '{sup}text{/sup}  {sub}text{/sub}'
+REGION_HINT = '{sup}text{/sup}  {sub}text{/sub}  {tiny}text{/tiny}'
+
+
+def _style_from_word(word):
+    """The style a marker word stands for: sup / sub / tiny."""
+    word = word.lower()
+    if word == "tiny":
+        return STYLE_TINY
+    return STYLE_SUB if word.startswith("sub") else STYLE_SUPER
 
 
 def apply_regions(text):
-    """Converts every {sup}...{/sup} / {sub}...{/sub} region.
+    """Converts every {sup}...{/sup} / {sub}... / {tiny}... region.
 
     Written as a scan rather than one regex because the interesting part
     is the text BETWEEN the tags, and a nesting-free left-to-right walk
@@ -257,15 +282,14 @@ def apply_regions(text):
         if m.group(1):                      # a closing tag
             style = None
         else:
-            style = STYLE_SUB if m.group(2).lower().startswith("sub") \
-                else STYLE_SUPER
+            style = _style_from_word(m.group(2))
     tail = text[pos:]
     out.append(apply_style(tail, style) if style else tail)
     return "".join(out)
 
 
 def apply_inline(text):
-    """Converts every {super/…} / {sub/…} marker in ``text``.
+    """Converts every {super/…} / {sub/…} / {tiny/…} marker in ``text``.
 
     Runs after the placeholders are filled in, so the content can come
     from one: ``{super/{cpu_usage}}`` styles whatever the value turned
@@ -277,8 +301,7 @@ def apply_inline(text):
         return text
 
     def rep(match):
-        style = STYLE_SUB if match.group(1).lower().startswith("sub") \
-            else STYLE_SUPER
+        style = _style_from_word(match.group(1))
         content = match.group(2)
         if len(content) >= 2 and content[0] == '"' and content[-1] == '"':
             content = content[1:-1]

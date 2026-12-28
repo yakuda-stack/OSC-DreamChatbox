@@ -188,7 +188,7 @@ Rotating one-liners about you — the card everyone starts with.
 - **10 switchable text templates**, each with its own set of up to **100 texts** (20 before v1.5.9) — exclusive toggles, enabling one switches the others off
 - Adjustable change interval (10 s minimum); texts are pushed to VRChat the moment they change
 - **Random order** (default) picks any text but the one currently up; turn it off and the texts run top to bottom and start over. Empty fields are skipped either way
-- Per text a **size style**: Normal · Superscript ᴴᴬᴸᴸᴼ · Subscript — same character count, less height in the chatbox
+- Per text a **size style**: Normal · Superscript ᴴᴬᴸᴸᴼ · Subscript ₕₐₗₗₒ · Tiny ʰᵃˡˡᵒ — same character count, less height, and more fits on a line
 - Text fields fold in/out so the card stays compact
 - Built-in **icon picker** (🔥 🎵 🎮 🏳️‍🌈 🇩🇪 …) for every text field — searchable in German and English
 - At the bottom: **Customize AFK text** — the three texts and the timer of the [AFK](#-afk) feature live here, folded away so the sidebar stays short
@@ -315,7 +315,7 @@ Combine **everything into one master string** instead of one line per card.
 - **Scroll to the next string** (Star Wars style): instead of a hard swap the old text moves up line by line and the next one comes in from below — 2–30 s per line, also on the node canvas
 - All placeholders from every app work here, incl. `{text_1}…{text_20}`, `{time_status}`, `{time_end}`, plus every active plugin as `{plugin_id}`
 - **Parameters** — an expander at the bottom of the card listing the complete vocabulary: **Software parameters** (everything the app produces, grouped by app) and **External parameters** (every installed plugin with its `{<id>}` and `{<id>_<key>}` values). Rebuilt whenever the plugin list changes
-- **Text styles inline**: `{super/"word"}` and `{sub/"word"}` make one part of any custom string small — `GPU {gpu_usage} {super/"vram"} {vram_usage}` → `GPU 68% ⱽᴿᴬᴹ 9/16GB`. Works in Hardware, All in one, MediaPlay, the status texts, a Custom Box middle and plugin strings, and the content may be a placeholder: `{super/{cpu_temp}}`
+- **Text styles inline**: `{super/"word"}`, `{sub/"word"}` and `{tiny/"word"}` make one part of any custom string small — `GPU {gpu_usage} {super/"vram"} {vram_usage}` → `GPU 68% ⱽᴿᴬᴹ 9/16GB`. Works in Hardware, All in one, MediaPlay, the status texts, a Custom Box middle and plugin strings, and the content may be a placeholder: `{super/{cpu_temp}}`
 
 </details>
 
@@ -596,7 +596,7 @@ Where a platform genuinely cannot do something, the value stays empty and the ca
 
 **OSC must be enabled in VRChat**: Action Menu (radial) → **Options → OSC → Enabled**
 
-Default target is `127.0.0.1:9000`. VRChat's chatbox limit is 144 characters (the slim trick uses 2 of them).
+Default target is `127.0.0.1:9000`. VRChat's chatbox limit is 144 characters (the slim trick uses 2 of them, most emojis count as 2).
 
 **🪟 Windows, first start:** the firewall will ask whether the app may use the network. That is mDNS (UDP 5353) for OSCQuery, which is how VRChat's real OSC port is discovered. Say yes — if you decline, everything still works, but the app falls back to the fixed port 9000.
 
@@ -617,7 +617,7 @@ OSC-DreamChatbox/
 │   │                     #   asks which OS this is, plus config paths
 │   ├── constants.py      #   app name, version, paths
 │   ├── textutils.py      #   time format, songbar styles, templates
-│   ├── textstyle.py      #   superscript / subscript rendering
+│   ├── textstyle.py      #   superscript / subscript / tiny rendering
 │   ├── boxstyle.py       #   Custom Box frame templates + line building
 │   ├── boxanim.py        #   Custom Box animation (blink / loading / rotate)
 │   ├── aioscroll.py      #   Star Wars scroll between AIO strings

@@ -29,7 +29,7 @@ import time
 
 from core.constants import STATUS_MAX_TEXTS
 from core.oscin import coerce_value, format_value, value_type
-from core.textstyle import STYLE_SUB, STYLE_SUPER, apply_style
+from core.textstyle import STYLE_SUB, STYLE_SUPER, STYLE_TINY, apply_style
 from core.textutils import EMPTY_MARK, strip_marks, substitute_placeholders
 
 #: node type -> {output socket: placeholder name}. Everything in here is
@@ -287,7 +287,7 @@ class _Evaluator:
                 return text.upper()
             if style == "lower":
                 return text.lower()
-            if style in (STYLE_SUPER, STYLE_SUB):
+            if style in (STYLE_SUPER, STYLE_SUB, STYLE_TINY):
                 return apply_style(text, style)
             return text
 

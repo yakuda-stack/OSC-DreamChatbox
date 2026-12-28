@@ -39,7 +39,7 @@ from core.mediafetch import (
 from core.textstyle import (
     COMPACT_STYLE_CHOICES, DIGIT_STYLE_CHOICES, KEEP_HINT, STYLE_CHOICES, STYLE_NORMAL, apply_style, is_inline_marker, normalize as normalize_style, unsupported as unsupported_chars)
 from core.textutils import (
-    CUSTOM_STYLE_INDEX, DEFAULT_CUSTOM_BAR, PLACEHOLDER_ALIASES, SONGBAR_STYLES, TIME_POSITIONS, TIME_POS_LINE, apply_template, bar_length, compose_bar_line, finish_template, make_songbar)
+    CUSTOM_STYLE_INDEX, DEFAULT_CUSTOM_BAR, PLACEHOLDER_ALIASES, SONGBAR_STYLES, TIME_POSITIONS, TIME_POS_LINE, apply_template, bar_length, chat_len, compose_bar_line, finish_template, make_songbar)
 from core.nodegraph_eval import (
     evaluate as graph_evaluate, has_output as graph_has_output,
     has_side_effects as graph_has_side_effects, literals as graph_literals,
@@ -223,9 +223,10 @@ class AppsPageMixin:
         style_info = QLabel(
             "\u2139 The dropdown behind each text renders it small: "
             "Normal \u00B7 Superscript \u1D34\u1D2C\u1D38\u1D38\u1D3C \u00B7 "
-            "Subscript \u2095\u2090\u2097\u2097\u2092 \u2013 same character "
-            "count, less height in the chatbox. Not every letter exists in "
-            "Unicode (no superscript q, no subscript b c d f g q w y z); "
+            "Subscript \u2095\u2090\u2097\u2097\u2092 \u00B7 "
+            "Tiny \u02B0\u1D43\u02E1\u02E1\u1D52 \u2013 same character "
+            "count, more fits on a line and less height in the chatbox. Not every letter exists in "
+            "Unicode (no superscript or tiny q, no subscript b c d f g q w y z); "
             "those stay normal. To keep a whole word out of the "
             f"conversion, wrap it: {KEEP_HINT} \u2013 the markers "
             "themselves never reach VRChat.")
@@ -1489,13 +1490,13 @@ class AppsPageMixin:
              "unchecked is empty, and a name left unchecked comes out as "
              "GPU or CPU."),
             ("Small text",
-             "Wrap any part in {super/\"word\"} or {sub/\"word\"} to shrink "
-             "it. GPU {gpu_usage} {super/\"vram\"} {vram_usage} comes out "
+             "Wrap any part in {super/\"word\"}, {sub/\"word\"} or "
+             "{tiny/\"word\"} to shrink it. GPU {gpu_usage} {super/\"vram\"} {vram_usage} comes out "
              "as GPU 68% \u2CFD\u1D3F\u1D2C\u1D39 9.1G. A placeholder works "
              "inside one too: {super/{cpu_temp}}."),
             ("What will not shrink",
-             "Unicode has no small form for every letter - superscript is "
-             "missing q, subscript about half the alphabet. Those "
+             "Unicode has no small form for every letter - superscript and "
+             "tiny are missing q, subscript about half the alphabet. Those "
              "characters pass through at full size."),
         ):
             h = QLabel(heading)
@@ -1910,7 +1911,7 @@ class AppsPageMixin:
         self.log("App order: " + " > ".join(self.cfg["app_order"]))
 
     # ================================================================
-    # small-letter styles (superscript / subscript)
+    # small-letter styles (superscript / subscript / tiny)
     # ================================================================
     def _make_style_combo(self, tooltip, choices=STYLE_CHOICES, width=196):
         """One dropdown for one styled field. The label carries its own
@@ -2229,7 +2230,7 @@ class AppsPageMixin:
             state = "\U0001F4A4 VRChat says you are away."
         else:
             state = "\u2705 VRChat says you are here."
-        used = len(preview)
+        used = chat_len(preview)
         if used > CHATBOX_LIMIT:
             state += (f"\n\u26A0 {used}/{CHATBOX_LIMIT} characters \u2013 "
                       "this text alone is too long for the chatbox and "
@@ -2524,7 +2525,7 @@ class AppsPageMixin:
                 txt = (f"Bar line:  {line}   (time stays on the "
                        "artist/title line)")
             else:
-                txt = f"Bar line:  {line}   ({len(line)} chars)"
+                txt = f"Bar line:  {line}   ({chat_len(line)} chars)"
         except Exception:
             txt = ""
         self.bar_line_preview.setText(txt)
@@ -3799,13 +3800,14 @@ class AppsPageMixin:
          "these stay empty and collapse like every other empty "
          "placeholder."),
         ("Formatting", "{sup}text{/sup}   {sub}text{/sub}   "
+                       "{tiny}text{/tiny}   "
                        "{super/\"word\"}   {sub/\"word\"}",
-         "Superscript and subscript. The tag pair styles a whole stretch "
+         "Superscript, subscript and tiny. The tag pair styles a whole stretch "
          "including the placeholders inside it; the slash form styles one "
          "word (the older form, kept so existing strings work - the tag "
          "pair does everything it does). Unicode has no complete "
-         "alphabet for either (superscript "
-         "lacks q, subscript lacks b c d f g q w y z) - those letters "
+         "alphabet for any of them (superscript "
+         "and tiny lack q, subscript lacks b c d f g q w y z) - those letters "
          "pass through unchanged. Wrap a word in _\"quotes\"_ to keep it "
          "out of the conversion. A tag left unclosed styles the rest of "
          "the string."),
@@ -3832,9 +3834,9 @@ class AppsPageMixin:
          "card no longer wraps the whole message, because a wrap can "
          "only ever be right for one of your strings and would sit "
          "around the plugin lines as well."),
-        ("Text styles", '{super/"word"}   {sub/"word"}',
+        ("Text styles", '{super/"word"}   {sub/"word"}   {tiny/"word"}',
          "Makes one part of the string small. The content may be a "
-         "placeholder: {super/{cpu_usage}}. Superscript has no q and "
+         "placeholder: {super/{cpu_usage}}. Superscript and tiny have no q and "
          "subscript is missing about half the alphabet - those letters "
          "pass through unchanged, and _\"word\"_ keeps a word out of the "
          "conversion entirely."),

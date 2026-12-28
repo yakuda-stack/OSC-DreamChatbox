@@ -64,6 +64,8 @@ FORMATTING = (
      "\u1D3C", ("{sup}", "{/sup}")),
     ("{sub}\u2026{/sub}   \u2013  subscript  \u2095\u2090\u2097\u2097"
      "\u2092", ("{sub}", "{/sub}")),
+    ("{tiny}\u2026{/tiny}   \u2013  tiny  \u02B0\u1D43\u02E1\u02E1"
+     "\u1D52", ("{tiny}", "{/tiny}")),
     None,
     ('_"word"_   \u2013  keep this word unstyled', '_"word"_'),
 )

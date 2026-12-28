@@ -24,6 +24,38 @@ def fmt_time_hm(seconds: float) -> str:
     return f"{h}:{m:02d}"
 
 
+# --------------------------------------------------------- chatbox length
+def chat_len(text) -> int:
+    """Length the way VRChat counts it: UTF-16 units, so most emojis
+    cost 2 characters. len() would call them 1."""
+    return len(str(text or "").encode("utf-16-le", "surrogatepass")) // 2
+
+
+def _is_flag_half(ch) -> bool:
+    return "\U0001F1E6" <= ch <= "\U0001F1FF"
+
+
+def chat_cut(text, limit) -> str:
+    """Cuts text to at most `limit` VRChat characters. An emoji that no
+    longer fits is dropped as a whole, a flag never ends up as half."""
+    text = str(text or "")
+    if chat_len(text) <= limit:
+        return text
+    used = end = 0
+    for ch in text:
+        used += chat_len(ch)
+        if used > limit:
+            break
+        end += 1
+    kept = text[:end]
+    if _is_flag_half(text[end]):
+        flags = len(kept) - len(kept.rstrip("".join(
+            chr(c) for c in range(0x1F1E6, 0x1F200))))
+        if flags % 2:
+            kept = kept[:-1]
+    return kept.rstrip("\u200D")
+
+
 # ---------------------------------------------------------------- songbar
 # The 5 selectable music progress-bar styles. Index = config value
 # "media_bar_style". Previews are rendered at ~40 % progress.
@@ -344,7 +376,7 @@ def apply_template(template: str, values: dict) -> str:
     """Replaces {placeholders} (case-insensitive) and turns \\n into
     real line breaks. Unknown/missing placeholders become empty.
 
-    {super/"word"} and {sub/"word"} are styled rather than substituted -
+    {super/"word"}, {sub/"word"} and {tiny/"word"} are styled rather than substituted -
     see core/textstyle.py. They are resolved after the placeholders, so
     the content can be one: {super/{cpu_usage}} styles the value.
     """

@@ -35,7 +35,7 @@ from core.plugins import ANCHORS, DEFAULT_ANCHOR, PluginManager
 from core.speechtotext import MicTest, SpeechWorker
 from core.textstyle import STYLE_NORMAL, apply_style
 from core.textutils import (
-    CUSTOM_STYLE_INDEX, DEFAULT_CUSTOM_BAR, TIME_POS_LINE, fmt_time, fmt_time_hm)
+    CUSTOM_STYLE_INDEX, DEFAULT_CUSTOM_BAR, TIME_POS_LINE, chat_cut, chat_len, fmt_time, fmt_time_hm)
 from core.translators import LibreTranslateServer, METHOD_DEEPL, METHOD_LINGVA
 from ui.ui_main import (
     DebugConsole, EmojiPopup, STYLE, ToggleLabel, ToggleSwitch)
@@ -1562,10 +1562,10 @@ class MainWindow(ConfigMixin, AppsPageMixin, AdvancedPageMixin,
             # the slim suffix ALWAYS stays at the end - if the text is too
             # long, the text itself gets trimmed instead of dropping the
             # suffix (otherwise the big box would suddenly come back)
-            text = text[:CHATBOX_LIMIT - len(SLIM_SUFFIX)]
+            text = chat_cut(text, CHATBOX_LIMIT - len(SLIM_SUFFIX))
             payload = text + SLIM_SUFFIX
         else:
-            payload = text[:CHATBOX_LIMIT]
+            payload = chat_cut(text, CHATBOX_LIMIT)
         try:
             # /chatbox/input  [text, send immediately (no keyboard),
             # notification sound - see chatbox_notify_flag()]
@@ -1578,7 +1578,7 @@ class MainWindow(ConfigMixin, AppsPageMixin, AdvancedPageMixin,
             self._auto_text_on_screen = True
             slim = " [+SLIM]" if payload != text else ""
             self.log(f"-> OSC {CHATBOX_INPUT} {text.count(chr(10)) + 1} line(s), "
-                     f"{len(payload)} chars{slim} "
+                     f"{chat_len(payload)} chars{slim} "
                      # where it REALLY went: with OSCQuery that is
                      # VRChat's discovered port, not the fallback in cfg
                      f"to {getattr(self.osc_client, '_address', None) or self.cfg['osc_ip']}"
@@ -1629,7 +1629,7 @@ class MainWindow(ConfigMixin, AppsPageMixin, AdvancedPageMixin,
         # match, so nothing is requested a second time.
         if not paused and text and not self._matches_last_sent(text):
             self.request_send()
-        n = len(text) + (len(SLIM_SUFFIX) if self.cfg["slim_chatbox"] else 0)
+        n = chat_len(text) + (len(SLIM_SUFFIX) if self.cfg["slim_chatbox"] else 0)
         if not text:
             self.char_count_lbl.setText("")
         elif n > CHATBOX_LIMIT:
@@ -1657,9 +1657,10 @@ class MainWindow(ConfigMixin, AppsPageMixin, AdvancedPageMixin,
         if self._last_sent_payload is None:
             return False
         if self.cfg["slim_chatbox"]:
-            payload = text[:CHATBOX_LIMIT - len(SLIM_SUFFIX)] + SLIM_SUFFIX
+            payload = chat_cut(
+                text, CHATBOX_LIMIT - len(SLIM_SUFFIX)) + SLIM_SUFFIX
         else:
-            payload = text[:CHATBOX_LIMIT]
+            payload = chat_cut(text, CHATBOX_LIMIT)
         return payload == self._last_sent_payload
 
     def _fmt_media_time(self, seconds):

@@ -3,6 +3,11 @@
 The short version of every release — what you will actually notice.
 The full details are in the changelog.
 
+## v1.8.1 – 2026-12-28
+
+- **New text style “Tiny”:** ʳᵉᵃˡˡʸ ˢᵐᵃˡˡ ˡᵉᵗᵗᵉʳˢ, so more fits on a line in the chatbox. Pick it in the dropdown behind your text.
+- **Correct character counter with emojis:** VRChat counts most emojis as 2 characters – the app now does too, so the counter no longer says a text fits when it does not.
+
 ## v1.8.0 – 2026-12-18
 
 - **System tray:** minimize or close the app to the tray, and start it straight in the tray – perfect with autostart (Options → General → Window).

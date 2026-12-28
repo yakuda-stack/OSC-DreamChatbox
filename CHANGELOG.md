@@ -7,6 +7,26 @@ All notable changes to OSC-DreamChatbox are documented here.
 🟢 Linux Support: Complete & Stable (v1.2.6)
 
 
+## [v1.8.1] – 2026-12-28
+
+### Added
+
+- **New text style *Tiny*** – real small lowercase letters (`ʰᵃˡˡᵒ`), a bit
+  narrower than *Superscript* (`ᴴᴬᴸᴸᴼ`), so more fits on a line before
+  VRChat wraps it. Still one character each out of the 144. Pick it in the
+  dropdown behind a status text, the AFK text and the GPU/CPU name, use
+  `{tiny}…{/tiny}` or `{tiny/"word"}` in any custom string, or choose
+  `tiny` in the *Style* block of Advanced mode. There is no tiny `q`
+  (`core/textstyle.py`).
+
+### Fixed
+
+- **Emojis were counted as 1 character, VRChat counts most of them as 2.**
+  The counter under the preview could show 140/144 for a text that was
+  already too long. Counter, AFK preview and the cut before sending now
+  count like VRChat, and an emoji that no longer fits is dropped as a
+  whole (`chat_len()` / `chat_cut()` in `core/textutils.py`).
+
 ## [v1.8.0] – 2026-12-18
 
 ### Added

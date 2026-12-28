@@ -228,8 +228,8 @@ NODE_DEFS = {
         "title": "Style", "cat": "Text", "accent": "#6fae72",
         "inputs": [("in", "Text")], "outputs": [("out", "Text")],
         "fields": [("style", "choice", "Style", "normal",
-                    ["normal", "super", "sub", "upper", "lower"])],
-        "note": "Superscript / subscript use the same character map as "
+                    ["normal", "super", "sub", "tiny", "upper", "lower"])],
+        "note": "Superscript / subscript / tiny use the same character map as "
                 "the rest of the app.",
     },
     "truncate": {

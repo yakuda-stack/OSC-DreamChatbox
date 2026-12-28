@@ -30,6 +30,7 @@ from ui.history_edit import attach_history
 from core.plugins import ANCHOR_LABELS
 from core import pyextras
 from core.constants import EXTRAS_DIR
+from core.textutils import chat_cut
 from core.translators import (
     DEFAULT_LIBRE_ONLINE_URL, DEFAULT_LIBRE_URL, LIBRE_ONLINE_CUSTOM, LIBRE_ONLINE_SERVERS, METHODS as TR_METHODS, METHOD_DEEPL, METHOD_GOOGLE, METHOD_LIBRE, METHOD_LIBRE_ONLINE, METHOD_LINGVA, METHOD_CUSTOM, get_translator, libretranslate_installed, translate_with_fallback)
 from ui.ui_main import DragHandle, ToggleLabel, ToggleSwitch
@@ -3343,10 +3344,10 @@ class TextboxPageMixin:
                      f"\"{text}\"")
             return
         if self.cfg["slim_chatbox"]:
-            text = text[:CHATBOX_LIMIT - len(SLIM_SUFFIX)]
+            text = chat_cut(text, CHATBOX_LIMIT - len(SLIM_SUFFIX))
             payload = text + SLIM_SUFFIX
         else:
-            payload = text[:CHATBOX_LIMIT]
+            payload = chat_cut(text, CHATBOX_LIMIT)
         try:
             self.osc_client.send_message(
                 CHATBOX_INPUT, [payload, True, self.chatbox_notify_flag()])
